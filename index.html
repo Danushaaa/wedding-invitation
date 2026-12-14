@@ -1205,13 +1205,29 @@ body {
 
 <script>
 
-/* GUEST NAME FROM URL
-   Example: wedding-invitation.html?guest=Kamal+Perera
+/* GUEST NAME FROM THE END OF THE LINK
+   Examples: .../wedding-invitation/?Kamal
+             .../wedding-invitation/?Kamal+Perera
+   The older ?guest=Kamal+Perera form also works.
 */
 
 (function () {
     const q = new URLSearchParams(location.search);
-    const name = (q.get("guest") || q.get("to") || "").trim();
+    let name = q.get("guest") || q.get("to") || "";
+
+    /* just a name after the "?" (anything with "=" is not a name) */
+    const first = location.search.slice(1).split("&")[0];
+
+    if (!name && !first.includes("=")) {
+        const spaced = first.replace(/[+_]/g, " ");
+        try {
+            name = decodeURIComponent(spaced);
+        } catch (e) {
+            name = spaced;
+        }
+    }
+
+    name = name.trim();
 
     if (name) {
         document.getElementById("guestName").textContent = name;
@@ -1315,9 +1331,9 @@ function startPage() {
 
     document.querySelectorAll(".rv").forEach(el => io.observe(el));
 
-    /* COUNTDOWN - 20 JANUARY 2027, 10:00 AM SRI LANKA TIME */
+    /* COUNTDOWN - 20 JANUARY 2027, 9:00 AM SRI LANKA TIME */
 
-    const target = new Date("2027-01-20T10:00:00+05:30").getTime();
+    const target = new Date("2027-01-20T09:00:00+05:30").getTime();
 
     const pad = n => String(n).padStart(2, "0");
 
