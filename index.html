@@ -1400,68 +1400,69 @@ function startPage() {
     }, { threshold: .5 }).observe(deck);
 })();
 
-/* ROMANTIC PIANO-STYLE BACKGROUND MUSIC */
+/* BACKGROUND MUSIC (YouTube song) */
 
-let audioContext;
+const MUSIC_VIDEO_ID = "8SHOKnCEEqs";   // https://www.youtube.com/watch?v=8SHOKnCEEqs
+
+let ytPlayer;
+let ytReady = false;
 let musicPlaying = false;
-let musicTimer;
-let noteIndex = 0;
 
-const notes = [
-    261.63, 329.63, 392.00, 329.63,
-    293.66, 349.23, 440.00, 349.23,
-    261.63, 329.63, 392.00, 523.25,
-    440.00, 392.00, 349.23, 329.63
-];
+(function () {
+    const holder = document.createElement("div");
+    holder.style.cssText = "position:fixed;left:-9999px;top:0;width:200px;height:200px;opacity:0;pointer-events:none;";
+    holder.innerHTML = '<div id="ytPlayer"></div>';
+    document.body.appendChild(holder);
 
-function playNote() {
+    const tag = document.createElement("script");
+    tag.src = "https://www.youtube.com/iframe_api";
+    document.head.appendChild(tag);
+})();
 
-    if (!musicPlaying) return;
-
-    const osc = audioContext.createOscillator();
-    const gain = audioContext.createGain();
-
-    osc.type = "sine";
-    osc.frequency.value = notes[noteIndex % notes.length];
-
-    gain.gain.setValueAtTime(0.0001, audioContext.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.07, audioContext.currentTime + 0.04);
-    gain.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + 0.8);
-
-    osc.connect(gain);
-    gain.connect(audioContext.destination);
-
-    osc.start();
-    osc.stop(audioContext.currentTime + 0.85);
-
-    noteIndex++;
+function onYouTubeIframeAPIReady() {
+    ytPlayer = new YT.Player("ytPlayer", {
+        width: "200",
+        height: "200",
+        videoId: MUSIC_VIDEO_ID,
+        playerVars: {
+            autoplay: 0,
+            controls: 0,
+            disablekb: 1,
+            fs: 0,
+            playsinline: 1,
+            rel: 0,
+            modestbranding: 1,
+            loop: 1,
+            playlist: MUSIC_VIDEO_ID
+        },
+        events: {
+            onReady: () => { ytReady = true; ytPlayer.setVolume(80); },
+            onStateChange: (e) => {
+                const btn = document.getElementById("musicButton");
+                if (e.data === YT.PlayerState.PLAYING) {
+                    musicPlaying = true;
+                    btn.innerText = "♪";
+                } else if (e.data === YT.PlayerState.PAUSED) {
+                    musicPlaying = false;
+                    btn.innerText = "♫";
+                } else if (e.data === YT.PlayerState.ENDED) {
+                    ytPlayer.seekTo(0);
+                    ytPlayer.playVideo();
+                }
+            }
+        }
+    });
 }
 
 function toggleMusic() {
 
-    if (!audioContext) {
-        audioContext = new (window.AudioContext || window.webkitAudioContext)();
-    }
+    if (!ytReady) return;
 
     if (musicPlaying) {
-
-        clearInterval(musicTimer);
-        musicPlaying = false;
-
-        document.getElementById("musicButton").innerText = "♫";
-
-        return;
+        ytPlayer.pauseVideo();
+    } else {
+        ytPlayer.playVideo();
     }
-
-    audioContext.resume();
-
-    musicPlaying = true;
-
-    document.getElementById("musicButton").innerText = "♪";
-
-    playNote();
-
-    musicTimer = setInterval(playNote, 450);
 }
 
 </script>
