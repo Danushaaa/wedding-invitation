@@ -967,119 +967,10 @@ body {
     }
     .dust { display: none; }
 }
-
-/* PERSONALIZED INVITATION LINK GENERATOR */
-.link-generator {
-    position: fixed;
-    z-index: 30;
-    top: max(16px, env(safe-area-inset-top, 0px));
-    left: 50%;
-    transform: translateX(-50%);
-    width: min(calc(100% - 32px), 420px);
-    padding: 14px 16px;
-    border: 1px solid #c39a4a;
-    border-radius: 12px;
-    background: #fffdf8f5;
-    box-shadow: 0 8px 28px #30251c35;
-    color: #3a2f28;
-    font-family: 'Cormorant Garamond', serif;
-}
-.link-generator h2 {
-    margin: 0 0 3px;
-    color: #8c2441;
-    font-family: 'Cinzel', serif;
-    font-size: 12px;
-    letter-spacing: 1.5px;
-    text-align: center;
-}
-.link-generator p {
-    margin: 0 0 9px;
-    font-size: 14px;
-    text-align: center;
-}
-.link-generator input {
-    display: block;
-    width: 100%;
-    min-width: 0;
-    padding: 10px 11px;
-    border: 1px solid #d8c49b;
-    border-radius: 7px;
-    outline: none;
-    background: #fff;
-    color: #3a2f28;
-    font: 16px 'Cormorant Garamond', serif;
-}
-.link-generator input:focus { border-color: #a67c2e; }
-.link-generator button {
-    width: 100%;
-    margin-top: 8px;
-    padding: 10px 12px;
-    border: 0;
-    border-radius: 7px;
-    background: #8c2441;
-    color: #fff;
-    font: 11px 'Cinzel', serif;
-    letter-spacing: 1.5px;
-    cursor: pointer;
-}
-.generated-link-wrap { display: none; margin-top: 9px; }
-.generated-link-wrap.show { display: block; }
-.generated-link-wrap label {
-    display: block;
-    margin-bottom: 4px;
-    color: #7d6a55;
-    font-size: 13px;
-}
-.generated-link-actions {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 7px;
-}
-.generated-link-actions input { font-size: 12px; }
-.generated-link-actions button {
-    width: auto;
-    min-width: 76px;
-    margin: 0;
-    padding-inline: 13px;
-}
-.link-generator .generator-status {
-    min-height: 16px;
-    margin-top: 5px;
-    color: #55745a;
-    font-size: 13px;
-    text-align: center;
-}
-@media (max-height: 650px) {
-    .link-generator { top: 8px; padding: 9px 12px; }
-    .link-generator p { margin-bottom: 5px; }
-    .link-generator input { padding: 7px 9px; }
-    .link-generator button { margin-top: 5px; padding: 7px; }
-}
-
 </style>
 </head>
 
 <body>
-
-
-<!-- PERSONALIZED LINK GENERATOR: shown only on the main invitation URL -->
-<section class="link-generator" id="linkGenerator" aria-label="Create a personalized invitation link">
-    <h2>PERSONALIZED INVITATION</h2>
-    <p>Enter your guest's name and create a shareable link.</p>
-    <input id="guestNameInput" type="text" maxlength="100"
-           placeholder="e.g. Nimal and Family"
-           aria-label="Guest name"
-           autocomplete="off">
-    <button type="button" onclick="generateGuestLink()">GENERATE LINK</button>
-    <div class="generated-link-wrap" id="generatedLinkWrap">
-        <label for="generatedGuestLink">Personalized invitation link</label>
-        <div class="generated-link-actions">
-            <input id="generatedGuestLink" type="text" readonly>
-            <button type="button" onclick="copyGuestLink()">COPY</button>
-        </div>
-    </div>
-    <div class="generator-status" id="generatorStatus" aria-live="polite"></div>
-</section>
 
 <!-- FIRST PAGE -->
 
@@ -1314,69 +1205,34 @@ body {
 
 <script>
 
-/* READ THE PERSONALIZED GUEST NAME FROM THE LINK */
-(function () {
-    const params = new URLSearchParams(window.location.search);
-    let name = (params.get("guest") || params.get("to") || "").trim();
+/* GUEST NAME FROM THE END OF THE LINK
+   Examples: .../wedding-invitation/?Kamal
+             .../wedding-invitation/?Kamal+Perera
+   The older ?guest=Kamal+Perera form also works.
+*/
 
-    // Backward compatibility with links such as ?Nimal%20and%20Family
-    if (!name) {
-        const rawQuery = window.location.search.slice(1).split("&")[0];
-        if (rawQuery && !rawQuery.includes("=")) {
-            try {
-                name = decodeURIComponent(rawQuery.replace(/\+/g, " ")).trim();
-            } catch (error) {
-                name = rawQuery.replace(/\+/g, " ").trim();
-            }
+(function () {
+    const q = new URLSearchParams(location.search);
+    let name = q.get("guest") || q.get("to") || "";
+
+    /* just a name after the "?" (anything with "=" is not a name) */
+    const first = location.search.slice(1).split("&")[0];
+
+    if (!name && !first.includes("=")) {
+        const spaced = first.replace(/[+_]/g, " ");
+        try {
+            name = decodeURIComponent(spaced);
+        } catch (e) {
+            name = spaced;
         }
     }
 
+    name = name.trim();
+
     if (name) {
         document.getElementById("guestName").textContent = name;
-        // Keep the guest-facing invitation clean; hide the link creator.
-        document.getElementById("linkGenerator").style.display = "none";
     }
 })();
-
-/* CREATE AND COPY PERSONALIZED INVITATION LINKS */
-function generateGuestLink() {
-    const input = document.getElementById("guestNameInput");
-    const name = input.value.trim();
-    const status = document.getElementById("generatorStatus");
-
-    if (!name) {
-        status.textContent = "Please enter a guest name first.";
-        input.focus();
-        return;
-    }
-
-    const link = new URL(window.location.href);
-    link.search = "";
-    link.hash = "";
-    link.searchParams.set("guest", name);
-
-    document.getElementById("generatedGuestLink").value = link.toString();
-    document.getElementById("generatedLinkWrap").classList.add("show");
-    status.textContent = "Link created. Copy it and send it to your guest.";
-}
-
-async function copyGuestLink() {
-    const linkInput = document.getElementById("generatedGuestLink");
-    const status = document.getElementById("generatorStatus");
-
-    try {
-        await navigator.clipboard.writeText(linkInput.value);
-        status.textContent = "Link copied! You can now paste it into WhatsApp.";
-    } catch (error) {
-        // Fallback for browsers that do not allow Clipboard API access.
-        linkInput.focus();
-        linkInput.select();
-        const copied = document.execCommand("copy");
-        status.textContent = copied
-            ? "Link copied! You can now paste it into WhatsApp."
-            : "Select the link above and copy it manually.";
-    }
-}
 
 /* FALLING PETALS ON COVER */
 
@@ -1404,6 +1260,8 @@ function openInvitation() {
     if (gate.classList.contains("open")) return;
 
     gate.classList.add("open");
+
+    startMusic();   // song starts as soon as the invitation is tapped
 
     const g = gate.getBoundingClientRect();
     const r = gate.querySelector(".seal").getBoundingClientRect();
@@ -1544,69 +1402,56 @@ function startPage() {
     }, { threshold: .5 }).observe(deck);
 })();
 
-/* ROMANTIC PIANO-STYLE BACKGROUND MUSIC */
+/* BACKGROUND MUSIC (local file: song.mp3 in the same folder) */
 
-let audioContext;
+const MUSIC_FILE = "song.mp3";
+
+const music = new Audio(MUSIC_FILE);
+music.loop = true;
+music.preload = "auto";
+music.volume = 0.8;
+
 let musicPlaying = false;
-let musicTimer;
-let noteIndex = 0;
+let wasPlaying = false;
 
-const notes = [
-    261.63, 329.63, 392.00, 329.63,
-    293.66, 349.23, 440.00, 349.23,
-    261.63, 329.63, 392.00, 523.25,
-    440.00, 392.00, 349.23, 329.63
-];
-
-function playNote() {
-
-    if (!musicPlaying) return;
-
-    const osc = audioContext.createOscillator();
-    const gain = audioContext.createGain();
-
-    osc.type = "sine";
-    osc.frequency.value = notes[noteIndex % notes.length];
-
-    gain.gain.setValueAtTime(0.0001, audioContext.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.07, audioContext.currentTime + 0.04);
-    gain.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + 0.8);
-
-    osc.connect(gain);
-    gain.connect(audioContext.destination);
-
-    osc.start();
-    osc.stop(audioContext.currentTime + 0.85);
-
-    noteIndex++;
+function setMusicIcon() {
+    document.getElementById("musicButton").innerText = musicPlaying ? "♪" : "♫";
 }
 
+/* starts the song (called when the invitation is opened) */
+function startMusic() {
+
+    if (musicPlaying) return;
+
+    music.play().then(() => {
+        musicPlaying = true;
+        setMusicIcon();
+    }).catch(() => {});
+}
+
+/* the ♫ button: pause / play */
 function toggleMusic() {
 
-    if (!audioContext) {
-        audioContext = new (window.AudioContext || window.webkitAudioContext)();
-    }
-
     if (musicPlaying) {
-
-        clearInterval(musicTimer);
+        music.pause();
         musicPlaying = false;
-
-        document.getElementById("musicButton").innerText = "♫";
-
+        setMusicIcon();
         return;
     }
 
-    audioContext.resume();
-
-    musicPlaying = true;
-
-    document.getElementById("musicButton").innerText = "♪";
-
-    playNote();
-
-    musicTimer = setInterval(playNote, 450);
+    startMusic();
 }
+
+/* pause when the phone screen locks or the tab is hidden, resume when back */
+document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+        wasPlaying = musicPlaying;
+        if (musicPlaying) { music.pause(); musicPlaying = false; setMusicIcon(); }
+    } else if (wasPlaying) {
+        startMusic();
+        wasPlaying = false;
+    }
+});
 
 </script>
 
