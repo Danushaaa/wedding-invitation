@@ -1400,70 +1400,50 @@ function startPage() {
     }, { threshold: .5 }).observe(deck);
 })();
 
-/* BACKGROUND MUSIC (YouTube song) */
+/* BACKGROUND MUSIC (local file: song.mp3 in the same folder) */
 
-const MUSIC_VIDEO_ID = "8SHOKnCEEqs";   // https://www.youtube.com/watch?v=8SHOKnCEEqs
+const MUSIC_FILE = "song.mp3";
 
-let ytPlayer;
-let ytReady = false;
+const music = new Audio(MUSIC_FILE);
+music.loop = true;
+music.preload = "auto";
+music.volume = 0.8;
+
 let musicPlaying = false;
+let wasPlaying = false;
 
-(function () {
-    const holder = document.createElement("div");
-    holder.style.cssText = "position:fixed;left:-9999px;top:0;width:200px;height:200px;opacity:0;pointer-events:none;";
-    holder.innerHTML = '<div id="ytPlayer"></div>';
-    document.body.appendChild(holder);
-
-    const tag = document.createElement("script");
-    tag.src = "https://www.youtube.com/iframe_api";
-    document.head.appendChild(tag);
-})();
-
-function onYouTubeIframeAPIReady() {
-    ytPlayer = new YT.Player("ytPlayer", {
-        width: "200",
-        height: "200",
-        videoId: MUSIC_VIDEO_ID,
-        playerVars: {
-            autoplay: 0,
-            controls: 0,
-            disablekb: 1,
-            fs: 0,
-            playsinline: 1,
-            rel: 0,
-            modestbranding: 1,
-            loop: 1,
-            playlist: MUSIC_VIDEO_ID
-        },
-        events: {
-            onReady: () => { ytReady = true; ytPlayer.setVolume(80); },
-            onStateChange: (e) => {
-                const btn = document.getElementById("musicButton");
-                if (e.data === YT.PlayerState.PLAYING) {
-                    musicPlaying = true;
-                    btn.innerText = "♪";
-                } else if (e.data === YT.PlayerState.PAUSED) {
-                    musicPlaying = false;
-                    btn.innerText = "♫";
-                } else if (e.data === YT.PlayerState.ENDED) {
-                    ytPlayer.seekTo(0);
-                    ytPlayer.playVideo();
-                }
-            }
-        }
-    });
+function setMusicIcon() {
+    document.getElementById("musicButton").innerText = musicPlaying ? "♪" : "♫";
 }
 
 function toggleMusic() {
 
-    if (!ytReady) return;
-
     if (musicPlaying) {
-        ytPlayer.pauseVideo();
-    } else {
-        ytPlayer.playVideo();
+        music.pause();
+        musicPlaying = false;
+        setMusicIcon();
+        return;
     }
+
+    music.play().then(() => {
+        musicPlaying = true;
+        setMusicIcon();
+    }).catch(() => {
+        musicPlaying = false;
+        setMusicIcon();
+    });
 }
+
+/* pause when the phone screen locks or the tab is hidden, resume when back */
+document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+        wasPlaying = musicPlaying;
+        if (musicPlaying) { music.pause(); musicPlaying = false; setMusicIcon(); }
+    } else if (wasPlaying) {
+        toggleMusic();
+        wasPlaying = false;
+    }
+});
 
 </script>
 
