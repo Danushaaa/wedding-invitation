@@ -1261,6 +1261,8 @@ function openInvitation() {
 
     gate.classList.add("open");
 
+    startMusic();   // starts the song as soon as the seal is tapped
+
     const g = gate.getBoundingClientRect();
     const r = gate.querySelector(".seal").getBoundingClientRect();
 
@@ -1414,6 +1416,16 @@ let wasPlaying = false;
 
 function setMusicIcon() {
     document.getElementById("musicButton").innerText = musicPlaying ? "♪" : "♫";
+}
+
+function startMusic() {
+
+    if (musicPlaying) return;
+
+    music.play().then(() => {
+        musicPlaying = true;
+        setMusicIcon();
+    }).catch(() => {});
 }
 
 function toggleMusic() {
