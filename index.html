@@ -154,7 +154,10 @@ body {
 #page.go { opacity: 1; }
 
 .petals-fx { position: fixed; inset: 0; width: min(100%, 480px); margin: 0 auto; pointer-events: none; overflow: hidden; z-index: 5; }
-.petals-fx .fp { opacity: .55; width: 11px; height: 14px; }
+.petals-fx .fp {
+    opacity: .7; width: 16px; height: 15px; border-radius: 0;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cpath d='M100 172C28 122 14 68 52 46C76 33 95 46 100 66C105 46 124 33 148 46C186 68 172 122 100 172Z' fill='%23c21f3a'/%3E%3C/svg%3E") center / contain no-repeat;
+}
 
 .inner { position: relative; z-index: 2; text-align: center; }
 
@@ -454,9 +457,9 @@ body {
             </svg>
             <div class="g-center">
                 <small>HOMECOMING</small>
-                <span class="nm">Hiru</span>
-                <span class="and"><i></i>&amp;<i></i></span>
                 <span class="nm">Ravi</span>
+                <span class="and"><i></i>&amp;<i></i></span>
+                <span class="nm">Hiru</span>
                 <em>CELEBRATION</em>
             </div>
         </div>
@@ -492,9 +495,9 @@ body {
 
             <div class="arch-frame" id="archFrame">
                 <div class="af-names">
-                    <span class="n1">Hiru</span>
-                    <span class="af-amp"><i></i><b>&amp;</b><i></i></span>
                     <span class="n1">Ravi</span>
+                    <span class="af-amp"><i></i><b>&amp;</b><i></i></span>
+                    <span class="n1">Hiru</span>
                 </div>
             </div>
 
@@ -502,9 +505,9 @@ body {
                 Request the honour of your presence<br>
                 at the celebration of their marriage
             </p>
-            <div class="h-day">WEDNESDAY</div>
-            <div class="h-date">20th January 2027</div>
-            <div class="h-venue">Royal Dream Palace | Urapola</div>
+            <div class="h-day">Friday</div>
+            <div class="h-date">22th January 2027</div>
+            <div class="h-venue">Sanaya Hotel | Walgammulla</div>
 
             <div class="dear">DEAR<b id="guestName">Honoured Guest</b></div>
             <div class="couple-art">
@@ -529,12 +532,12 @@ body {
             <div class="ticket">
                 <div class="lbl">SAVE THE DATE</div>
                 <div class="t-row">
-                    <div class="s" id="dDay">THURSDAY</div>
-                    <div class="n" id="dNum">21</div>
+                    <div class="s" id="dDay">Friday</div>
+                    <div class="n" id="dNum">22</div>
                     <div class="s" id="dMonth">JANUARY</div>
                 </div>
                 <div class="t-year" id="dYear">2027</div>
-                <div class="t-time" id="dTime">10:00 AM</div>
+                <div class="t-time" id="dTime">9:00 AM</div>
             </div>
         </section>
 
@@ -552,7 +555,7 @@ body {
             <div class="bg-rose a" data-rose="big"></div>
             <div class="bg-rose b" data-rose="big"></div>
             <div style="position:relative">
-                <div class="lbl">VENUE</div>
+                
                 <h3 id="vName">Venue Name</h3>
                 <p id="vAddr">Address, Sri Lanka</p>
                 <a class="map-btn" id="mapBtn" href="#" target="_blank" rel="noopener">
@@ -598,7 +601,10 @@ body {
     </div>
 </div>
 
-<button class="music-button" id="musicButton" onclick="toggleMusic()">♫</button>
+<!-- BACKGROUND SONG (song.mp3 must be in the same folder as this file) -->
+<audio id="bgMusic" src="song.mp3" loop preload="auto" playsinline></audio>
+
+<button class="music-button" id="musicButton" onclick="toggleMusic()" aria-label="Play or pause music">♫</button>
 
 <script>
 /* ===================================================
@@ -606,15 +612,15 @@ body {
    =================================================== */
 const EVENT = {
     start:   "2027-01-21T10:00:00+05:30",
-    day:     "THURSDAY",
-    dayNum:  "21",
+    day:     "Friday",
+    dayNum:  "22",
     month:   "JANUARY",
     year:    "2027",
     time:    "10:00 AM",
 
-    venueName: "Venue Name",
-    venueAddr: "Address, Sri Lanka",
-    mapUrl:    "https://www.google.com/maps"
+    venueName: "Sanaya Hotel",
+    venueAddr: "Walgammulla, Sri Lanka",
+    mapUrl:    "https://www.google.com/maps/place/Sanaya+Hotel/@7.0709392,80.1177335,17z/data=!4m6!3m5!1s0x3ae3010010f6fbbd:0x26ff4d880dcdca57!8m2!3d7.0709392!4d80.1177335!16s%2Fg%2F11ymkhl00b?entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D"
 };
 
 document.getElementById("dDay").textContent = EVENT.day;
@@ -626,31 +632,24 @@ document.getElementById("vName").textContent = EVENT.venueName;
 document.getElementById("vAddr").textContent = EVENT.venueAddr;
 document.getElementById("mapBtn").href = EVENT.mapUrl;
 
-/* ---------- ROSE DRAWING ---------- */
-const LAYERS = [
-    { n: 8, d: 52, rx: 33, ry: 42, fill: "#8e1028" },
-    { n: 7, d: 42, rx: 28, ry: 37, fill: "#a8142e" },
-    { n: 6, d: 33, rx: 24, ry: 32, fill: "#c21f3a" },
-    { n: 5, d: 24, rx: 19, ry: 26, fill: "#d93350" },
-    { n: 4, d: 16, rx: 14, ry: 20, fill: "#e8566d" },
-    { n: 3, d: 8,  rx: 9,  ry: 13, fill: "#f27d90" }
+/* ---------- HEART DRAWING (replaces roses on the main page) ---------- */
+const HEART = "M100 172C28 122 14 68 52 46C76 33 95 46 100 66C105 46 124 33 148 46C186 68 172 122 100 172Z";
+const HEART_LAYERS = [
+    { s: 1,    fill: "#8e1028" },
+    { s: .8,   fill: "#b3122e" },
+    { s: .6,   fill: "#d93350" },
+    { s: .4,   fill: "#e8566d" }
 ];
 
 function roseSVG(cls) {
     let g = "";
-    LAYERS.forEach((L, i) => {
-        let petals = "";
-        for (let k = 0; k < L.n; k++) {
-            const a = (360 / L.n) * k + i * 17;
-            petals += `<ellipse cx="100" cy="${100 - L.d}" rx="${L.rx}" ry="${L.ry}" transform="rotate(${a} 100 100)" fill="${L.fill}" stroke="#5a0817" stroke-width=".9" stroke-opacity=".55"/>`;
-        }
-        g += `<g class="layer" style="--i:${i}">${petals}</g>`;
+    HEART_LAYERS.forEach((L, i) => {
+        g += `<path class="layer" style="--i:${i}" d="${HEART}" transform="translate(100 104) scale(${L.s}) translate(-100 -104)" fill="${L.fill}" stroke="#5a0817" stroke-width="${(1.2 / L.s).toFixed(2)}" stroke-opacity=".5"/>`;
     });
-    g += `<g class="layer" style="--i:6"><circle cx="100" cy="100" r="7" fill="#fbb0bb"/><path d="M100 94q7 2 5 8t-9 3" fill="none" stroke="#b3122e" stroke-width="1.4" stroke-linecap="round"/></g>`;
+    g += `<path class="layer" style="--i:5" d="M58 66Q64 52 78 52" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="5" stroke-linecap="round"/>`;
     return `<svg class="rose-svg ${cls || ""}" viewBox="-10 -10 220 220" aria-hidden="true">${g}</svg>`;
 }
 
-/* flat rose for small decorations (no animation layers) */
 function flatRose() {
     return roseSVG("flat").replace(/class="layer"/g, 'class="fl"');
 }
@@ -705,7 +704,7 @@ document.querySelectorAll("[data-corner]").forEach(el => el.innerHTML = cornerSV
     roses.forEach(([l, t, w, r, dl]) => {
         const d = document.createElement("div");
         d.className = "ar";
-        d.style.cssText = `left:${l}%;top:${t}%;width:${w}%;rotate:${r}deg;--d:${dl}s`;
+        d.style.cssText = `left:${l}%;top:${t}%;width:${w}%;rotate:${(r / 8).toFixed(1)}deg;--d:${dl}s`;
         d.innerHTML = flatRose();
         frame.appendChild(d);
     });
@@ -834,6 +833,9 @@ function openInvitation() {
     if (gate.classList.contains("open")) return;
     gate.classList.add("open");
 
+    /* start the song right here, inside the tap, so the browser allows it */
+    startMusic();
+
     /* petal burst from the centre of the wreath */
     const b = gate.querySelector(".g-wreath").getBoundingClientRect();
     const cx = b.left + b.width / 2, cy = b.top + b.height / 2;
@@ -885,55 +887,43 @@ function startPage() {
     setInterval(tick, 1000);
 }
 
-/* ---------- MUSIC (gentle waltz) ---------- */
-let audioContext, musicPlaying = false, musicTimer, noteIndex = 0;
+/* ---------- MUSIC (song.mp3) ---------- */
+const bgMusic = document.getElementById("bgMusic");
+const musicBtn = document.getElementById("musicButton");
+let musicPlaying = false;
+bgMusic.volume = 0.7;
 
-const melody = [
-    // [freq, isBass]
-    [130.81, 1], [329.63, 0], [392.00, 0],
-    [146.83, 1], [349.23, 0], [440.00, 0],
-    [110.00, 1], [329.63, 0], [440.00, 0],
-    [98.00, 1],  [293.66, 0], [392.00, 0],
-    [130.81, 1], [329.63, 0], [523.25, 0],
-    [87.31, 1],  [349.23, 0], [440.00, 0],
-    [98.00, 1],  [392.00, 0], [493.88, 0],
-    [130.81, 1], [329.63, 0], [392.00, 0]
-];
-
-function playNote() {
-    if (!musicPlaying) return;
-    const [f, bass] = melody[noteIndex % melody.length];
-    const osc = audioContext.createOscillator();
-    const gain = audioContext.createGain();
-    osc.type = bass ? "triangle" : "sine";
-    osc.frequency.value = f;
-    const t = audioContext.currentTime;
-    gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.exponentialRampToValueAtTime(bass ? 0.09 : 0.05, t + 0.04);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + (bass ? 1.1 : 0.9));
-    osc.connect(gain);
-    gain.connect(audioContext.destination);
-    osc.start();
-    osc.stop(t + 1.15);
-    noteIndex++;
+function startMusic() {
+    const p = bgMusic.play();
+    if (p && p.then) {
+        p.then(() => {
+            musicPlaying = true;
+            musicBtn.innerText = "♪";
+        }).catch(() => {
+            musicPlaying = false;
+            musicBtn.innerText = "♫";
+        });
+    }
 }
 
 function toggleMusic() {
-    if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
-    const btn = document.getElementById("musicButton");
-
     if (musicPlaying) {
-        clearInterval(musicTimer);
+        bgMusic.pause();
         musicPlaying = false;
-        btn.innerText = "♫";
-        return;
+        musicBtn.innerText = "♫";
+    } else {
+        startMusic();
     }
-    audioContext.resume();
-    musicPlaying = true;
-    btn.innerText = "♪";
-    playNote();
-    musicTimer = setInterval(playNote, 420);
 }
+
+/* pause when the guest switches tab / app, resume when they come back */
+document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+        if (musicPlaying) bgMusic.pause();
+    } else if (musicPlaying) {
+        bgMusic.play().catch(() => {});
+    }
+});
 </script>
 
 </body>
